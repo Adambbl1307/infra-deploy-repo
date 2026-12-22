@@ -23,7 +23,7 @@ pipeline {
       }
     }
     stage('Déploiement et test HTTP') {
-      agent { label 'deploy' }
+      agent any
       steps {
         echo "frontend:${env.FRONT_TAG} backend:${env.BACK_TAG}"
         withCredentials([
@@ -47,3 +47,4 @@ pipeline {
     }
   }
 }
+
