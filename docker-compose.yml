@@ -1,0 +1,31 @@
+name: tp-artifacts
+services:
+  frontend:
+    image: ${HUB_USER:?}/frontend:${FRONT_TAG:?}
+    ports:
+      - "127.0.0.1:8088:80"
+    depends_on:
+      - backend
+  backend:
+    image: ${HUB_USER:?}/backend:${BACK_TAG:?}
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/tp?connectTimeout=3&socketTimeout=5
+      DB_PASSWORD: ${DB_PASSWORD:?}
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: tp
+      POSTGRES_DB: tp
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tp", "-d", "tp"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  dbdata:
